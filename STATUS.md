@@ -1,12 +1,12 @@
 # PDS archive reachability
 
-Last checked: 2026-12-02 03:36 UTC
+Last checked: 2026-12-03 08:18 UTC
 
 | host | indexes | status |
 | --- | --- | --- |
 | HiRISE (LPL) | 3 | up |
 | PDS Geosciences (WUSTL) | 22 | up |
-| PDS Rings (SETI) | 42 | up |
+| PDS Rings (SETI) | 42 | **3 failing** |
 | LROC (ASU) | 1 | up |
 | PDS Imaging (JPL) | 8 | **8 failing** |
 | SBN (PSI) | 1 | up |
@@ -15,6 +15,9 @@ Last checked: 2026-12-02 03:36 UTC
 
 | index key | status | url |
 | --- | --- | --- |
+| `cassini.uvis.occ_profile_index` | **503** | https://pds-rings.seti.org/holdings/metadata/COUVIS_8xxx/COUVIS_8001/COUVIS_8001_profile_index.lbl |
+| `cassini.vims.index` | **503** | https://pds-rings.seti.org/holdings/metadata/COVIMS_0xxx/COVIMS_0999/COVIMS_0999_index.lbl |
+| `go.ssi.index` | **503** | https://pds-rings.seti.org/holdings/metadata/GO_0xxx/GO_0999/GO_0999_index.lbl |
 | `lro.lamp.edr` | **403** | https://planetarydata.jpl.nasa.gov/img/data/lro/lamp/edr/LROLAM_0062/INDEX/CUMINDEX.LBL |
 | `lro.lamp.rdr` | **403** | https://planetarydata.jpl.nasa.gov/img/data/lro/lamp/rdr/LROLAM_1062/INDEX/CUMINDEX.LBL |
 | `messenger.mdis.cdr` | **403** | https://planetarydata.jpl.nasa.gov/img/data/messenger/MSGRMDS_2001/INDEX/CUMINDEX.LBL |
@@ -24,4 +27,4 @@ Last checked: 2026-12-02 03:36 UTC
 | `mro.ctx.edr` | **403** | https://planetarydata.jpl.nasa.gov/img/data/mro/ctx/mrox_5010/index/cumindex.lbl |
 | `viking.vis.edr` | **403** | https://planetarydata.jpl.nasa.gov/img/data/viking/viking_orbiter/vo_1064/index/cumindex.lbl |
 
-69/77 index URLs reachable across 6 hosts.
+66/77 index URLs reachable across 6 hosts.
