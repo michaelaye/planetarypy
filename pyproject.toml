@@ -61,8 +61,8 @@ spice = [
     "scipy",          # For scipy.spatial.transform.Rotation in spicer.py
     # The kernel store: `plp spice` is its command tree, and spacecraft
     # positions come from the metakernels it tracks (#51). Pinned to the
-    # public API it declares for a major version.
-    "spice-kernel-db>=0.30,<1",
+    # public API it declares for a major version; mount() arrived in 0.33.
+    "spice-kernel-db>=0.33,<1",
 ]
 # Alias of [spice] for one release: spice-kernel-db moved into [spice] in
 # 0.85 (#51). Goes away in 0.86.

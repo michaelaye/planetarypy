@@ -37,7 +37,7 @@ def _command_names(typer_app) -> set[str]:
 
 
 class TestMount:
-    """#51: plp spice is spice-kernel-db's Typer app, mounted verbatim."""
+    """#51: plp spice is planetarypy's own copy of spice-kernel-db's command tree."""
 
     @pytest.fixture(autouse=True)
     def _skd(self, monkeypatch, tmp_path):
@@ -52,7 +52,7 @@ class TestMount:
     def test_help_is_skds_plus_the_naif_verbs(self):
         from spice_kernel_db.cli import app as skd_app
 
-        assert cli.spice_app is skd_app  # one group, one object
+        assert cli.spice_app is not skd_app  # planetarypy's own copy (mount)
         commands = _command_names(cli.spice_app)
         assert len(commands) >= 20 and "get" in commands and "check" in commands
         assert {"missions", "info", "fetch", "spk", "generic"} <= commands
@@ -78,12 +78,24 @@ class TestMount:
         assert out.returncode == 0, out.stderr[-2000:]
         assert "'missions'" in out.stdout and "'get'" not in out.stdout
 
-    def test_registration_is_idempotent(self):
-        """A reload of planetarypy.cli must not put the verbs on skd's shared app twice."""
-        before = [c.name for c in cli.spice_app.registered_commands]
-        assert cli._naif_verb("missions")(lambda: None) is not None
-        assert [c.name for c in cli.spice_app.registered_commands] == before
-        assert before.count("missions") == 1
+    def test_naif_verbs_stay_out_of_skd(self):
+        """spice-kernel-db#52: the NAIF verbs live on the copy, never on skd's own app."""
+        from spice_kernel_db.cli import app as skd_app
+
+        assert "missions" in _command_names(cli.spice_app)
+        assert "missions" not in _command_names(skd_app)
+        assert [c.name for c in cli.spice_app.registered_commands].count("missions") == 1
+
+    def test_hints_name_plp_spice(self):
+        """spice-kernel-db#52: skd's hints under plp name the plp command, not skd's.
+
+        With no skd config yet, the first hint a new plp user meets is the setup one.
+        """
+        result = runner.invoke(app, ["spice", "check-local", "nope.tm"])
+        assert result.exit_code == 2, result.output
+        text = " ".join(result.output.split())
+        assert "plp spice config --setup" in text
+        assert "spice-kernel-db config" not in text
 
     def test_bare_invocation_is_skds_summary(self):
         """``plp spice`` alone does what ``skd`` alone does: the summary."""

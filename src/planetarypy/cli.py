@@ -2601,13 +2601,18 @@ _PANEL_NAIF = "naif archives (planetarypy)"
 
 
 def _spice_group() -> typer.Typer:
-    """``plp spice``: spice-kernel-db's own Typer app, mounted verbatim (#51).
+    """``plp spice``: planetarypy's own copy of spice-kernel-db's command tree (#51).
+
+    ``mount`` hands out a copy with skd's commands, so the NAIF verbs added
+    below stay out of ``skd --help``, and skd's hints name ``plp spice``
+    (spice-kernel-db#52). It mounts into a scratch parent here; the copy is
+    attached to ``plp`` below like the fallback group.
 
     Without skd the group carries only planetarypy's NAIF verbs (conda ships
     spiceypy but not skd); bare ``plp spice`` then says how to install it.
     """
     if _skd_cli is not None:
-        return _skd_cli.app
+        return _skd_cli.mount(typer.Typer(), "spice")
     from planetarypy._install_hints import SKD_INSTALL_HINT
 
     group = typer.Typer(
@@ -2636,13 +2641,11 @@ app.add_typer(spice_app, name="spice", rich_help_panel=_PANEL_DISCOVERY)
 
 
 def _naif_verb(name: str):
-    """Register a planetarypy verb on the spice group, under the NAIF panel, once.
+    """Register a planetarypy verb on the spice group, under the NAIF panel.
 
-    The group is skd's shared app object, so a second import or a reload of
-    this module must not add the verb a second time.
+    The group is planetarypy's own copy (``mount``), so a reload of this
+    module builds a fresh one and nothing is registered twice.
     """
-    if any(c.name == name for c in spice_app.registered_commands):
-        return lambda fn: fn
     return spice_app.command(name, rich_help_panel=_PANEL_NAIF)
 
 
