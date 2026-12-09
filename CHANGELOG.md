@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **Python 3.11 support.** The minimum is now Python 3.12, and CI tests 3.12, 3.13 and 3.14. numpy's current conda-forge releases (2.5) no longer build for 3.11, and the 3.11 CI job's dependency solve took hours or hung (three runs cancelled after six hours, 2026-11-20 to 24).
+
 ### Changed
 
 - **`plp spice` is spice-kernel-db's command tree** (planetarypy/planetarypy#51). Every verb `skd` has (browse, get, outdated, update, ls, show, check-local, check-full, diff, doctor, coverage, which, stats, scan, import, rewrite, rm, clean, dedup, reset, config, mission) runs under `plp spice` as the same code, with skd's help panels, and skd's exit codes (1 untracked, 2 ambiguous, 78 config error) come out of `plp` unchanged, from any verb that reaches skd (`plp spicer` included), with skd's warnings on stderr as under `skd` itself. planetarypy's own verbs for NAIF's subsetter and operational server (`missions`, `info`, `fetch`, `spk`, `generic`) sit in the same group under their own panel. The group is planetarypy's own copy of skd's commands (`spice_kernel_db.cli.mount`, spice-kernel-db#52): the NAIF verbs stay out of `skd --help`, and skd's hints under `plp` name `plp spice …`, not `spice-kernel-db …`. `plp spice cached` is gone: the kernels planetarypy downloads live in skd's store, and `plp spice ls`, `which` and `stats` answer from the index (`list_cached_kernels()` stays in the API).

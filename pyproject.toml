@@ -7,7 +7,7 @@ name = "planetarypy"
 version = "0.84.2"
 description = "Core package for planetary data tools. Includes PDS index utilities, SPICE integrations, and more."
 readme = "README.md"
-requires-python = ">= 3.11, <4"
+requires-python = ">= 3.12, <4"
 license = {text = "BSD license"}
 authors = [
     {name = "Planetarypy Developers", email = "69774+michaelaye@users.noreply.github.com"}
@@ -18,7 +18,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: BSD License",
     "Natural Language :: English",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",

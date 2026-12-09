@@ -152,7 +152,7 @@ This is also documented (with a user-facing framing) in `docs/howto/cli.qmd`.
 
 ### Code style
 - Line length 88 (Black-compatible); lint via `ruff` (rules E/W/F, ignoring E203, E701). Config in `pyproject.toml` `[tool.ruff]`.
-- Python ≥ 3.11. Type hints throughout.
+- Python ≥ 3.12. Type hints throughout.
 - No f-strings without substitutions (linter rule).
 - Logging: loguru, **disabled by default** (library convention). Enable via `logger.enable("planetarypy")` or `planetarypy.enable_logging("DEBUG")`.
 

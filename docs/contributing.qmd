@@ -96,7 +96,7 @@ Before you submit a pull request, check that it meets these guidelines:
 2. If the pull request adds functionality, update the docs — a numpy-style
    docstring (the API reference picks it up automatically; see
    Documentation above) plus any relevant narrative page.
-3. The pull request should work for Python 3.11+.
+3. The pull request should work for Python 3.12+.
 
 The action protocol, specifically timeline and reviews for pull requests as described in
 <https://github.com/planetarypy/TC/blob/master/Contributing.md#contributions>
