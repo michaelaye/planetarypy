@@ -3,7 +3,7 @@
 Three verbs are CLI-ready against the existing
 ``planetarypy.spice.archived_kernels`` API:
 
-  - ``plp spice missions`` — Rich table of all NAIF archive missions
+  - ``plp spice archives`` — Rich table of NAIF's archived kernel sets
   - ``plp spice info <mission>`` — date range + archive metadata for one
   - ``plp spice fetch <mission> --start --stop`` — wraps
     ``get_metakernel_and_files()``; the actual NAIF download is mocked
@@ -55,14 +55,14 @@ class TestMount:
         assert cli.spice_app is not skd_app  # planetarypy's own copy (mount)
         commands = _command_names(cli.spice_app)
         assert len(commands) >= 20 and "get" in commands and "check" in commands
-        assert {"missions", "info", "fetch", "spk", "generic"} <= commands
+        assert {"archives", "info", "fetch", "spk", "generic"} <= commands
         assert "cached" not in commands
         # skd's panels travel with its commands; planetarypy's verbs sit in their own
         panels = {c.rich_help_panel for c in cli.spice_app.registered_commands}
         expected = {"acquire", "inspect", "maintain", "configure", "naif archives (planetarypy)"}
         assert expected <= panels
         result = runner.invoke(app, ["spice", "--help"])
-        assert result.exit_code == 0 and "missions" in result.stdout and "get" in result.stdout
+        assert result.exit_code == 0 and "archives" in result.stdout and "get" in result.stdout
 
     def test_plp_imports_without_spiceypy_or_skd(self):
         """The minimal-install smoke test: `plp --help` with neither optional package."""
@@ -76,15 +76,16 @@ class TestMount:
         out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                              timeout=120)
         assert out.returncode == 0, out.stderr[-2000:]
-        assert "'missions'" in out.stdout and "'get'" not in out.stdout
+        assert "'archives'" in out.stdout and "'get'" not in out.stdout
 
     def test_naif_verbs_stay_out_of_skd(self):
         """spice-kernel-db#52: the NAIF verbs live on the copy, never on skd's own app."""
         from spice_kernel_db.cli import app as skd_app
 
-        assert "missions" in _command_names(cli.spice_app)
-        assert "missions" not in _command_names(skd_app)
-        assert [c.name for c in cli.spice_app.registered_commands].count("missions") == 1
+        assert "archives" in _command_names(cli.spice_app)
+        assert "archives" not in _command_names(skd_app)
+        # skd's own `missions` is not shadowed by a planetarypy verb of that name
+        assert [c.name for c in cli.spice_app.registered_commands].count("missions") <= 1
 
     def test_hints_name_plp_spice(self):
         """spice-kernel-db#52: skd's hints under plp name the plp command, not skd's.
@@ -145,15 +146,15 @@ class TestMount:
         assert extras["skd"] == ["planetarypy[spice]"]
 
 
-class TestMissions:
-    def test_table_lists_known_missions(self):
-        result = runner.invoke(app, ["spice", "missions"])
+class TestArchives:
+    def test_table_lists_known_archives(self):
+        result = runner.invoke(app, ["spice", "archives"])
         assert result.exit_code == 0
         # Spot-check a few well-known shorthands (case-sensitive in the
         # archive index) and the title.
         for s in ("cassini", "mro", "dawn", "bc"):
             assert s in result.stdout
-        assert "NAIF mission" in result.stdout
+        assert "NAIF archived kernel sets" in result.stdout
 
 
 class TestInfo:
@@ -552,7 +553,7 @@ class TestSpiceExtraMissing:
     @pytest.mark.parametrize(
         "argv",
         [
-            ["spice", "missions"],
+            ["spice", "archives"],
             ["spice", "info", "cassini"],
             ["spice", "generic", "lsk"],
             ["spice", "spk", "psyche"],

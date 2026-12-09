@@ -2674,9 +2674,13 @@ def _complete_spice_mission(incomplete: str) -> list[str]:
                   if m.lower().startswith(incomplete.lower()))
 
 
-@_naif_verb("missions")
-def spice_missions():
-    """List every mission archive NAIF publishes (~39 entries).
+@_naif_verb("archives")
+def spice_archives():
+    """List NAIF's archived kernel sets for the subsetter (~39 missions).
+
+    These are the archives `plp spice info` and `plp spice fetch` cut
+    kernels from. Which missions have metakernels on the NAIF and ESA
+    servers is `plp spice missions` (spice-kernel-db's verb).
 
     Each row shows the shorthand to use as the mission argument to
     `plp spice info` / `plp spice fetch`, the full mission name, the
@@ -2685,7 +2689,7 @@ def spice_missions():
 
     \b
     Examples:
-        plp spice missions
+        plp spice archives
     """
     from rich.console import Console
     from rich.table import Table
@@ -2694,7 +2698,7 @@ def spice_missions():
         from planetarypy.spice.archived_kernels import datasets
 
     table = Table(
-        title=f"NAIF mission kernel archives ({len(datasets)})",
+        title=f"NAIF archived kernel sets ({len(datasets)})",
         title_style="bold",
         header_style="bold magenta",
         pad_edge=False,
