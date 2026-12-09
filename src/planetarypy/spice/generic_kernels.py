@@ -243,19 +243,21 @@ def show_loaded_kernels():
     Returns
     -------
     list
-        List of loaded kernel paths relative to KERNEL_STORAGE
+        The loaded kernel paths: relative to KERNEL_STORAGE for a kernel inside it, absolute for
+        one loaded from anywhere else (spice-kernel-db's store, a metakernel of your own).
     """
     count = spice.ktotal("all")
     loaded_kernels = []
     if count == 0:
         print("No kernels loaded at this time.")
     else:
-        print("The loaded files are:\n(paths relative to kernels.KERNEL_STORAGE)\n")
+        print("The loaded files are:\n(paths inside kernels.KERNEL_STORAGE are relative to it)\n")
+    storage = Path(KERNEL_STORAGE).resolve()
     for which in range(count):
         out = spice.kdata(which, "all", 100, 100, 100)
         print("Position:", which)
-        p = Path(out[0])
-        rel_path = p.relative_to(KERNEL_STORAGE)
+        p = Path(out[0]).resolve()
+        rel_path = p.relative_to(storage) if p.is_relative_to(storage) else p
         print("Path", rel_path)
         print("Type:", out[1])
         print("Source:", out[2])

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`show_loaded_kernels()` lists kernels loaded from outside `KERNEL_STORAGE`** (planetarypy/planetarypy#56). It printed every path relative to that folder and raised `ValueError` for the first kernel loaded from anywhere else, such as spice-kernel-db's store or a metakernel of one's own. Such a kernel is now listed by its full path.
+
 ### Removed
 
 - **Python 3.11 support.** The minimum is now Python 3.12, and CI tests 3.12, 3.13 and 3.14. numpy's current conda-forge releases (2.5) no longer build for 3.11, and the 3.11 CI job's dependency solve took hours or hung (three runs cancelled after six hours, 2026-11-20 to 24).

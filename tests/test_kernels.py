@@ -246,3 +246,24 @@ def test_download_archived_kernels_integration(tmp_path):
         path = subsetter.get_local_path(url)
         assert path.exists(), f"Expected {path} to exist"
         assert path.stat().st_size > 0, f"Downloaded file {path} is empty"
+
+
+def test_show_loaded_kernels_lists_kernels_outside_storage(tmp_path, monkeypatch):
+    """planetarypy/planetarypy#56: a kernel loaded from outside KERNEL_STORAGE
+    (spice-kernel-db's store, a metakernel of one's own) is listed by its full
+    path instead of ending the call with a ValueError."""
+    storage = tmp_path / "storage"
+    inside = storage / "generic" / "lsk" / "naif0012.tls"
+    outside = tmp_path / "skd_store" / "JUICE" / "spk" / "juice.bsp"
+    loaded = [str(inside), str(outside)]
+
+    fake_spice = MagicMock()
+    fake_spice.ktotal.return_value = len(loaded)
+    fake_spice.kdata.side_effect = lambda which, *a: (loaded[which], "TEXT", "", which)
+    monkeypatch.setattr(generic_kernels, "spice", fake_spice)
+    monkeypatch.setattr(generic_kernels, "KERNEL_STORAGE", storage)
+
+    assert show_loaded_kernels() == [
+        str(Path("generic/lsk/naif0012.tls")),
+        str(outside.resolve()),
+    ]
