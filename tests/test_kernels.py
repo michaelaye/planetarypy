@@ -17,8 +17,9 @@ import requests
 
 pytest.importorskip("spiceypy")
 
-from planetarypy.spice import generic_kernels
-from planetarypy.spice.archived_kernels import Subsetter, datasets
+from planetarypy.config import config
+from planetarypy.spice import archived_kernels, generic_kernels
+from planetarypy.spice.archived_kernels import Subsetter
 from planetarypy.spice.config import KERNEL_STORAGE
 from planetarypy.spice.generic_kernels import (
     GENERIC_STORAGE,
@@ -29,6 +30,17 @@ from planetarypy.spice.generic_kernels import (
     load_generic_kernels,
     show_loaded_kernels,
 )
+
+
+@pytest.fixture(scope="module")
+def mex_subsetter(is_transient_network_error):
+    """A one-day Mars Express subset; skips only when NAIF is unreachable."""
+    try:
+        return Subsetter("mex", "2004-01-01", "2004-01-02")
+    except Exception as exc:
+        if is_transient_network_error(exc):
+            pytest.skip(f"NAIF unreachable: {exc!r}")
+        raise
 
 
 # =============================================================================
@@ -56,6 +68,7 @@ def test_generic_kernel_urls_are_accessible():
 @pytest.mark.slow
 def test_archived_kernel_urls_are_valid():
     """Test that all Archive Link URLs in the datasets are valid."""
+    datasets = archived_kernels.datasets
     for mission in datasets.index:
         url = datasets.at[mission, "Archive Link"]
         response = requests.head(url, timeout=10)
@@ -84,20 +97,29 @@ def test_generic_kernel_names():
         assert name in str(path), f"Kernel name {name} not found in path {path}"
 
 
-def test_archived_kernel_paths():
+def test_archived_kernel_paths(mex_subsetter):
     """Test that archived kernel paths are correctly defined."""
-    subsetter = Subsetter("mex", "2004-01-01", "2004-01-02")
-    paths = [subsetter.get_local_path(url) for url in subsetter.kernel_urls]
+    paths = [mex_subsetter.get_local_path(url) for url in mex_subsetter.kernel_urls]
     assert all(isinstance(path, Path) for path in paths)
     assert all(path.parent.parent.parent == KERNEL_STORAGE for path in paths)
     assert all(path.parent.parent.name == "mex" for path in paths)
 
 
-def test_archived_kernel_names():
+def test_archived_kernel_names(mex_subsetter):
     """Test that archived kernel names are correctly defined."""
-    subsetter = Subsetter("mex", "2004-01-01", "2004-01-02")
-    assert isinstance(subsetter.kernel_names, list)
-    assert all(isinstance(name, str) for name in subsetter.kernel_names)
+    assert isinstance(mex_subsetter.kernel_names, list)
+    assert all(isinstance(name, str) for name in mex_subsetter.kernel_names)
+
+
+def test_subset_request_has_a_timeout(monkeypatch):
+    """A NAIF server that stops answering must not hang the Subsetter."""
+    get = MagicMock()
+    monkeypatch.setattr(archived_kernels.requests, "get", get)
+    monkeypatch.setattr(Subsetter, "payload", {})
+
+    object.__new__(Subsetter).r
+
+    assert get.call_args.kwargs["timeout"] == config.get_value("network_timeout_s")
 
 
 def test_storage_paths_exist():
@@ -106,16 +128,15 @@ def test_storage_paths_exist():
     assert KERNEL_STORAGE.exists(), f"Expected {KERNEL_STORAGE} to exist"
 
 
-def test_available_missions():
+def test_available_missions(mex_subsetter):
     """Test to verify available missions."""
-    assert "mex" in datasets.index, "mex should be in the available missions"
+    missions = archived_kernels.datasets.index
+    assert "mex" in missions, "mex should be in the available missions"
 
 
-def test_no_duplicate_kernels():
+def test_no_duplicate_kernels(mex_subsetter):
     """Test that there are no duplicate kernels between generic and archived."""
-    # Create a test subsetter to get archived kernel names
-    subsetter = Subsetter("mex", "2004-01-01", "2004-01-02")
-    archived_names = subsetter.kernel_names
+    archived_names = mex_subsetter.kernel_names
     generic_set = set(generic_kernel_names)
     archived_set = set(archived_names)
     assert not (generic_set & archived_set), (

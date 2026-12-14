@@ -412,7 +412,12 @@ class Subsetter:
 
         It uses the property `payload` to create the required request's parameters.
         """
-        return requests.get(BASE_URL, params=self.payload, stream=True)
+        return requests.get(
+            BASE_URL,
+            params=self.payload,
+            stream=True,
+            timeout=config.get_value("network_timeout_s"),
+        )
 
     @property
     def start(self):
