@@ -12,7 +12,6 @@ stop as parameters.
 """
 
 __all__ = [
-    "datasets",
     "download_one_url",
     "Subsetter",
     "get_metakernel_and_files",
@@ -20,10 +19,11 @@ __all__ = [
     "list_cached_kernels",
 ]
 
+import os
 import re
 import zipfile
 from datetime import timedelta
-from io import BytesIO
+from io import BytesIO, StringIO
 from itertools import repeat
 from multiprocessing import cpu_count
 from pathlib import Path
@@ -38,7 +38,7 @@ from yarl import URL
 
 from ..datetime_format_converters import fromdoyformat
 from ..pds.index_logging import AccessLog
-from ..utils import atomic_write
+from ..config import config
 from ..utils import url_retrieve
 from .config import BASE_URL, KERNEL_STORAGE, NAIF_URL
 
@@ -125,9 +125,9 @@ def _resolve_mission(mission_input: str) -> tuple[str, str | None]:
         if label.lower() == lower:
             return label, code
 
-    # If datasets already loaded, check index case-insensitively
+    # Check the datasets table index case-insensitively
     try:
-        labels = [str(x) for x in datasets.index]
+        labels = [str(x) for x in _datasets().index]
     except Exception:
         labels = []
 
@@ -176,11 +176,23 @@ def get_datasets():
     # Ensure parent exists before writing cache later
     DATASETS_CACHE.parent.mkdir(parents=True, exist_ok=True)
 
-    # Fetch and parse from the remote page
+    # Fetch and parse from the remote page. A slow or unreachable server
+    # must not hang the caller: on failure, fall back to the cached table.
     logger.info(f"Fetching SPICE datasets table from {ARCHIVE_URL}")
-    res = pd.read_html(str(ARCHIVE_URL), extract_links="all", header=0)[
-        6
-    ]  # table is at index 6
+    try:
+        html = _fetch_archive_html()
+        res = pd.read_html(StringIO(html), extract_links="all", header=0)[
+            6
+        ]  # table is at index 6
+    except Exception as e:
+        if not DATASETS_CACHE.is_file():
+            raise
+        logger.warning(
+            f"Could not fetch {ARCHIVE_URL} ({e}); using the cached table "
+            f"from {DATASETS_CACHE}"
+        )
+        log.log_check_time()
+        return pd.read_csv(DATASETS_CACHE, index_col=0)
 
     # The extract_links causes a lot of (<text>, None) tuples.
     # Normalize link cells: replace (text, None) with plain text; keep (text, href) when
@@ -227,24 +239,57 @@ def get_datasets():
     logger.debug(
         f"Parsed datasets table: {df.shape[0]} missions x {df.shape[1]} columns"
     )
-    # Write/update cache and log times. Atomic to protect parallel
-    # readers/writers from seeing a half-written csv.
-    try:
-        with atomic_write(DATASETS_CACHE) as tmp:
-            df.to_csv(tmp)
-        logger.debug(f"Wrote datasets cache to {DATASETS_CACHE}")
-    finally:
-        # Record both last update and last check
-        log.log_update_time()
-        log.log_check_time()
-        logger.debug("Updated datasets access log timestamps")
+    _replace_cache(df)
+    log.log_update_time()
+    log.log_check_time()
+    logger.debug("Updated datasets access log timestamps")
     return df
 
 
-datasets = get_datasets()
-datasets = datasets.merge(
-    shorthands.to_frame().reset_index(), on="Mission Name"
-).set_index("shorthand")
+def _fetch_archive_html() -> str:
+    """Return NAIF's archived-data page, waiting at most `network_timeout_s`."""
+    response = requests.get(
+        str(ARCHIVE_URL), timeout=config.get_value("network_timeout_s")
+    )
+    response.raise_for_status()
+    return response.text
+
+
+def _replace_cache(df: pd.DataFrame) -> None:
+    """Write `df` to DATASETS_CACHE, replacing the old copy atomically.
+
+    The csv goes to a temporary file in the same directory first, so a
+    reader never sees a half-written table, and os.replace swaps it in.
+    """
+    tmp = DATASETS_CACHE.with_name(f"{DATASETS_CACHE.name}.{os.getpid()}.tmp")
+    try:
+        df.to_csv(tmp)
+        os.replace(tmp, DATASETS_CACHE)
+    finally:
+        tmp.unlink(missing_ok=True)
+    logger.debug(f"Wrote datasets cache to {DATASETS_CACHE}")
+
+
+_datasets_table = None
+
+
+def _datasets() -> pd.DataFrame:
+    """The datasets table indexed by mission shorthand, loaded on first use."""
+    global _datasets_table
+    if _datasets_table is None:
+        _datasets_table = (
+            get_datasets()
+            .merge(shorthands.to_frame().reset_index(), on="Mission Name")
+            .set_index("shorthand")
+        )
+    return _datasets_table
+
+
+def __getattr__(name):
+    # `datasets` is loaded on first access, not at import (issue #57)
+    if name == "datasets":
+        return _datasets()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 ## Validation helpers
@@ -259,7 +304,7 @@ def _is_start_valid(mission: str, start: Time) -> bool:
     start : astropy.Time
         Start time in astropy.Time format.
     """
-    return Time(datasets.at[mission, "Start Time"]) <= start
+    return Time(_datasets().at[mission, "Start Time"]) <= start
 
 
 def _is_stop_valid(mission: str, stop: Time) -> bool:
@@ -273,7 +318,7 @@ def _is_stop_valid(mission: str, stop: Time) -> bool:
     stop : astropy.Time
         Stop time in astropy.Time format.
     """
-    return Time(datasets.at[mission, "Stop Time"]) >= stop
+    return Time(_datasets().at[mission, "Stop Time"]) >= stop
 
 
 def download_one_url(url, local_path, overwrite: bool = False):
@@ -411,7 +456,7 @@ class Subsetter:
             )
         p = {
             "dataset": last_part(
-                URL(datasets.at[self.mission_code, "Archive Link"]), 2
+                URL(_datasets().at[self.mission_code, "Archive Link"]), 2
             ),
             "start": self.start.iso,
             "stop": self.stop.iso,

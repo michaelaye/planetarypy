@@ -67,6 +67,14 @@ class Config:
             "Rich table to CSV. Lower it if your terminal is narrow."
         ))
         doc["max_table_rows"] = 3
+        doc.add(tomlkit.nl())
+        doc.add(tomlkit.comment(
+            "Seconds to wait for a server before giving up on a small"
+        ))
+        doc.add(tomlkit.comment(
+            "web page fetch (e.g. NAIF's archived SPICE table)."
+        ))
+        doc["network_timeout_s"] = 30
         self.path.write_text(tomlkit.dumps(doc))
 
     def _read_config(self):
@@ -117,6 +125,16 @@ class Config:
                 "Rich table to CSV. Lower it if your terminal is narrow."
             ))
             self.tomldoc["max_table_rows"] = 3
+            dirty = True
+        if "network_timeout_s" not in self.tomldoc:
+            self.tomldoc.add(tomlkit.nl())
+            self.tomldoc.add(tomlkit.comment(
+                "Seconds to wait for a server before giving up on a small"
+            ))
+            self.tomldoc.add(tomlkit.comment(
+                "web page fetch (e.g. NAIF's archived SPICE table)."
+            ))
+            self.tomldoc["network_timeout_s"] = 30
             dirty = True
         if dirty:
             self.save()

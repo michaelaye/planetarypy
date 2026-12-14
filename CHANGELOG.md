@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **NAIF's archived SPICE table no longer hangs or goes stale** (planetarypy/planetarypy#57). Importing `planetarypy.spice` fetched the table from NAIF with no timeout, so a slow server hung every `plp spice` command; `datasets` is now loaded on first use, the fetch waits at most `network_timeout_s` seconds (new config key, default 30), and an unreachable server falls back to the cached table with a warning. A refresh also never replaced the cached csv, so the table stayed at its first download; it is now replaced on every refresh.
 - **`show_loaded_kernels()` lists kernels loaded from outside `KERNEL_STORAGE`** (planetarypy/planetarypy#56). It printed every path relative to that folder and raised `ValueError` for the first kernel loaded from anywhere else, such as spice-kernel-db's store or a metakernel of one's own. Such a kernel is now listed by its full path.
 
 ### Removed

@@ -99,6 +99,7 @@ def test_fresh_parse_coerces_data_size_to_numeric(tmp_path, monkeypatch):
         columns=[(c, None) for c in cols],
     )
     monkeypatch.setattr(pd, "read_html", lambda *a, **k: [None] * 6 + [table])
+    monkeypatch.setattr(ak_mod, "_fetch_archive_html", lambda: "<html/>")
 
     from planetarypy.spice.archived_kernels import get_datasets
     out = get_datasets()
@@ -107,3 +108,62 @@ def test_fresh_parse_coerces_data_size_to_numeric(tmp_path, monkeypatch):
         "Data Size (GB) must be numeric on the fresh-parse path"
     )
     assert out.loc["Cassini", "Data Size (GB)"] == 73.5
+
+
+def _redirect(tmp_path, monkeypatch):
+    """Point the cache and the access log at tmp_path; return the cache path."""
+    from planetarypy.pds.index_logging import AccessLog
+    import planetarypy.spice.archived_kernels as ak_mod
+
+    cache_path = tmp_path / "archived_spice_datasets.csv"
+    monkeypatch.setattr(ak_mod, "DATASETS_CACHE", cache_path)
+    monkeypatch.setattr(AccessLog, "FILE_PATH", tmp_path / "index_log.toml")
+    return cache_path
+
+
+def test_refresh_replaces_an_existing_cache(tmp_path, monkeypatch):
+    """Regression #57: a refresh used to keep the old csv forever."""
+    import planetarypy.spice.archived_kernels as ak_mod
+
+    cache_path = _redirect(tmp_path, monkeypatch)
+    pd.DataFrame({"Mission Name": ["Old"], "x": [1]}).set_index(
+        "Mission Name"
+    ).to_csv(cache_path)
+
+    new = pd.DataFrame({"Mission Name": ["New"], "x": [2]}).set_index("Mission Name")
+    ak_mod._replace_cache(new)
+
+    assert list(pd.read_csv(cache_path, index_col=0).index) == ["New"]
+    assert list(tmp_path.glob("*.tmp")) == []
+
+
+def test_unreachable_server_falls_back_to_cache(tmp_path, monkeypatch):
+    """Regression #57: a hanging NAIF server must not block; the cache is used."""
+    import requests
+    import planetarypy.spice.archived_kernels as ak_mod
+
+    cache_path = _redirect(tmp_path, monkeypatch)
+    pd.DataFrame({"Mission Name": ["Cached"], "x": [1]}).set_index(
+        "Mission Name"
+    ).to_csv(cache_path)
+
+    def timeout(*args, **kwargs):
+        raise requests.Timeout("simulated")
+
+    monkeypatch.setattr(ak_mod.requests, "get", timeout)
+    out = ak_mod.get_datasets()  # the log is empty, so a refresh is attempted
+
+    assert list(out.index) == ["Cached"]
+
+
+def test_import_does_not_fetch(monkeypatch):
+    """Regression #57: importing the module must not touch the network."""
+    import importlib
+    import planetarypy.spice.archived_kernels as ak_mod
+
+    def no_network(*args, **kwargs):
+        raise AssertionError("network used at import")
+
+    monkeypatch.setattr("requests.get", no_network)
+    importlib.reload(ak_mod)
+    assert ak_mod._datasets_table is None
