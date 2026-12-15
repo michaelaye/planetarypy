@@ -4,7 +4,7 @@
 
 PlanetaryPy manages PDS index file locations through two user-level configuration files:
 
-1. **General Configuration** (`~/.planetarypy_config.toml`): Stores general settings, primarily `storage_root` (default: `~/planetarypy_data/`)
+1. **General Configuration** (`~/.planetarypy_config.toml`): Stores general settings, primarily `storage_root` (default: `~/planetarypy_data/`), plus a few knobs such as `max_table_rows` and `network_timeout_s` (seconds to wait for a server on a small fetch such as NAIF's archived SPICE table, default 30). Each knob is written into the file with a comment the first time a version that knows it runs.
 2. **URL Configuration** (`~/.planetarypy_index_urls.toml`): Stores URLs for PDS index files, organized by mission and instrument
 
 Both files are auto-created on first use. The URL configuration is fetched from the [planetarypy_configs](https://github.com/planetarypy/planetarypy_configs) GitHub repository.

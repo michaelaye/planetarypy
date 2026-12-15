@@ -294,6 +294,38 @@ plp indexes refresh --config
 plp indexes refresh --cache mro.ctx.edr
 ```
 
+### `plp spice` — SPICE kernels and metakernels
+
+Needs the `[spice]` extra (`pip install planetarypy[spice]`), which brings
+[spice-kernel-db](https://github.com/michaelaye/spice-kernel-db). Without it,
+`plp spice` prints the install line and exits 1.
+
+`plp spice` runs spice-kernel-db's own commands (`browse`, `get`, `outdated`,
+`update`, `ls`, `show`, `check-local`, `check-full`, `which`, `coverage`,
+`missions`, and the rest; `plp spice --help` lists them all). They are the same
+code as under `skd`, with the same exit codes. planetarypy adds its own verbs for
+NAIF's archived kernel sets and operational server, in a separate help panel:
+
+| Verb | What it does |
+|---|---|
+| `archives` | List NAIF's archived kernel sets for the subsetter |
+| `info` | Date range and archive metadata for one mission |
+| `fetch` | Download a date-scoped subset of a mission's kernels |
+| `spk` | Download a mission's current trajectory from NAIF's operational server |
+| `generic` | Fetch one generic kernel (LSK, PCK, DE ephemeris) by short alias |
+
+```bash
+plp spice browse JUICE              # metakernels on the server
+plp spice get juice_ops.tm          # metakernel + missing kernels
+plp spice archives                  # NAIF's archived kernel sets
+plp spice fetch mro -s 2014-01-01 -e 2014-01-31
+plp spice generic lsk
+```
+
+`plp spice missions` is spice-kernel-db's verb (missions with metakernels on the
+NAIF and ESA servers). Before 0.85 it listed NAIF's archived kernel sets; that
+list is now `plp spice archives`.
+
 ### `plp constants` — Per-body planetary constants
 
 Print the planetary constants planetarypy composes for a body from PCK

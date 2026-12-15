@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.85.0] - 2026-12-15
+
+`plp spice` becomes the full kernel manager: every spice-kernel-db command runs
+under it, next to planetarypy's own NAIF verbs. Importing `planetarypy.spice` no
+longer hangs when NAIF is slow, and Python 3.12 is now the minimum.
+
 ### Fixed
 
 - **NAIF's archived SPICE table no longer hangs or goes stale** (planetarypy/planetarypy#57). Importing `planetarypy.spice` fetched the table from NAIF with no timeout, so a slow server hung every `plp spice` command; `datasets` is now loaded on first use, the fetch waits at most `network_timeout_s` seconds (new config key, default 30), and an unreachable server falls back to the cached table with a warning. A refresh also never replaced the cached csv, so the table stayed at its first download; it is now replaced on every refresh. `Subsetter`'s own request to NAIF waits at most `network_timeout_s` too.
@@ -20,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`plp spice` is spice-kernel-db's command tree** (planetarypy/planetarypy#51). Every verb `skd` has (browse, get, outdated, update, ls, show, check-local, check-full, diff, doctor, coverage, which, stats, scan, import, rewrite, rm, clean, dedup, reset, config, mission) runs under `plp spice` as the same code, with skd's help panels, and skd's exit codes (1 untracked, 2 ambiguous, 78 config error) come out of `plp` unchanged, from any verb that reaches skd (`plp spicer` included), with skd's warnings on stderr as under `skd` itself. planetarypy's own verbs for NAIF's subsetter and operational server (`archives`, `info`, `fetch`, `spk`, `generic`) sit in the same group under their own panel. `plp spice missions` is now skd's verb (which missions have metakernels on the NAIF and ESA servers); planetarypy's list of NAIF's archived kernel sets, until now `plp spice missions`, is `plp spice archives`. The group is planetarypy's own copy of skd's commands (`spice_kernel_db.cli.mount`, spice-kernel-db#52): the NAIF verbs stay out of `skd --help`, and skd's hints under `plp` name `plp spice …`, not `spice-kernel-db …`. `plp spice cached` is gone: the kernels planetarypy downloads live in skd's store, and `plp spice ls`, `which` and `stats` answer from the index (`list_cached_kernels()` stays in the API).
 - **The `[spice]` extra brings spice-kernel-db** (`>=0.33,<1`, the public API it declares for a major version). `[skd]` is an alias of `[spice]` for this release and goes away in 0.86. Without the extra, `plp spice` prints one install line and exits 1; `plp` itself imports as before.
+- **Docs: `plp spice` has its own section in the CLI how-to**, with spice-kernel-db's commands and planetarypy's NAIF verbs, and the README and configuration page name the Python 3.12 minimum, spice-kernel-db under the `[spice]` extra, and `network_timeout_s`.
 
 ## [0.84.2] - 2026-10-09
 

@@ -42,8 +42,13 @@ or, with conda:
 conda install -c conda-forge planetarypy
 ```
 
+planetarypy needs Python 3.12 or newer.
+
 The conda package bundles the SPICE support (`spiceypy`, `scipy`) that pip keeps
-behind the `[spice]` extra, since conda has no extras mechanism.
+behind the `[spice]` extra, since conda has no extras mechanism. With pip, the
+`[spice]` extra also brings [spice-kernel-db](https://github.com/michaelaye/spice-kernel-db),
+whose commands run under `plp spice`; it is not on conda-forge, so conda users
+add it with `pip install spice-kernel-db`.
 
 ### Instrument packages
 
