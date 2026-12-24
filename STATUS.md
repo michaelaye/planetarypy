@@ -1,6 +1,6 @@
 # PDS archive reachability
 
-Last checked: 2026-12-23 23:32 UTC
+Last checked: 2026-12-24 06:45 UTC
 
 | host | indexes | status |
 | --- | --- | --- |
