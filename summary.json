@@ -1,11 +1,11 @@
 {
-  "checked": "2026-12-24 23:15 UTC",
+  "checked": "2026-12-25 07:00 UTC",
   "hosts": [
     {
       "host": "hirise-pds.lpl.arizona.edu",
       "total": 3,
-      "failing": 0,
-      "up": true
+      "failing": 2,
+      "up": false
     },
     {
       "host": "pds-geosciences.wustl.edu",
@@ -393,8 +393,8 @@
       "host": "hirise-pds.lpl.arizona.edu",
       "index_key": "mro.hirise.dtm",
       "url": "https://hirise-pds.lpl.arizona.edu/PDS/INDEX/DTMCUMINDEX.LBL",
-      "status": "200",
-      "up": true
+      "status": "500",
+      "up": false
     },
     {
       "host": "hirise-pds.lpl.arizona.edu",
@@ -407,8 +407,8 @@
       "host": "hirise-pds.lpl.arizona.edu",
       "index_key": "mro.hirise.rdr",
       "url": "https://hirise-pds.lpl.arizona.edu/PDS/INDEX/RDRCUMINDEX.LBL",
-      "status": "200",
-      "up": true
+      "status": "500",
+      "up": false
     },
     {
       "host": "pds-geosciences.wustl.edu",
