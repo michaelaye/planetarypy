@@ -1,10 +1,10 @@
 {
-  "checked": "2026-12-25 07:00 UTC",
+  "checked": "2026-12-25 19:02 UTC",
   "hosts": [
     {
       "host": "hirise-pds.lpl.arizona.edu",
       "total": 3,
-      "failing": 2,
+      "failing": 1,
       "up": false
     },
     {
@@ -393,8 +393,8 @@
       "host": "hirise-pds.lpl.arizona.edu",
       "index_key": "mro.hirise.dtm",
       "url": "https://hirise-pds.lpl.arizona.edu/PDS/INDEX/DTMCUMINDEX.LBL",
-      "status": "500",
-      "up": false
+      "status": "200",
+      "up": true
     },
     {
       "host": "hirise-pds.lpl.arizona.edu",
