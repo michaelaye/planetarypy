@@ -1,10 +1,10 @@
 {
-  "checked": "2026-12-25 19:02 UTC",
+  "checked": "2026-12-26 13:45 UTC",
   "hosts": [
     {
       "host": "hirise-pds.lpl.arizona.edu",
       "total": 3,
-      "failing": 1,
+      "failing": 3,
       "up": false
     },
     {
@@ -393,15 +393,15 @@
       "host": "hirise-pds.lpl.arizona.edu",
       "index_key": "mro.hirise.dtm",
       "url": "https://hirise-pds.lpl.arizona.edu/PDS/INDEX/DTMCUMINDEX.LBL",
-      "status": "200",
-      "up": true
+      "status": "500",
+      "up": false
     },
     {
       "host": "hirise-pds.lpl.arizona.edu",
       "index_key": "mro.hirise.edr",
       "url": "https://hirise-pds.lpl.arizona.edu/PDS/INDEX/EDRCUMINDEX.LBL",
-      "status": "200",
-      "up": true
+      "status": "500",
+      "up": false
     },
     {
       "host": "hirise-pds.lpl.arizona.edu",
