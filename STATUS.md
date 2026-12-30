@@ -1,6 +1,6 @@
 # PDS archive reachability
 
-Last checked: 2026-12-30 07:19 UTC
+Last checked: 2026-12-30 19:55 UTC
 
 | host | indexes | status |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Last checked: 2026-12-30 07:19 UTC
 | `mgs.moc.edr` | **403** | https://planetarydata.jpl.nasa.gov/img/data/mgs/moc/mgsc_1578/index/cumindex.lbl |
 | `mgs.moc.rdr` | **403** | https://planetarydata.jpl.nasa.gov/img/data/mgs/moc/rdr/mgscim_1578/index/cumindex.lbl |
 | `mro.ctx.edr` | **403** | https://planetarydata.jpl.nasa.gov/img/data/mro/ctx/mrox_5010/index/cumindex.lbl |
-| `mro.hirise.dtm` | **500** | https://hirise-pds.lpl.arizona.edu/PDS/INDEX/DTMCUMINDEX.LBL |
+| `mro.hirise.rdr` | **500** | https://hirise-pds.lpl.arizona.edu/PDS/INDEX/RDRCUMINDEX.LBL |
 | `viking.vis.edr` | **403** | https://planetarydata.jpl.nasa.gov/img/data/viking/viking_orbiter/vo_1064/index/cumindex.lbl |
 
 68/77 index URLs reachable across 6 hosts.
