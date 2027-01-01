@@ -1,11 +1,11 @@
 {
-  "checked": "2027-01-01 07:40 UTC",
+  "checked": "2027-01-01 20:31 UTC",
   "hosts": [
     {
       "host": "hirise-pds.lpl.arizona.edu",
       "total": 3,
-      "failing": 0,
-      "up": true
+      "failing": 1,
+      "up": false
     },
     {
       "host": "pds-geosciences.wustl.edu",
@@ -393,8 +393,8 @@
       "host": "hirise-pds.lpl.arizona.edu",
       "index_key": "mro.hirise.dtm",
       "url": "https://hirise-pds.lpl.arizona.edu/PDS/INDEX/DTMCUMINDEX.LBL",
-      "status": "200",
-      "up": true
+      "status": "500",
+      "up": false
     },
     {
       "host": "hirise-pds.lpl.arizona.edu",
